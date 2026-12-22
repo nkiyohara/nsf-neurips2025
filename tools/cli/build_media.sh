@@ -1,28 +1,18 @@
 #!/usr/bin/env bash
 #
-# Convenience wrapper to generate, convert, and deploy SDE animation media.
-# Runs, in order:
-#   1. manim/render_scenes.sh   (Manim renders)
-#   2. ffmpeg/encode_webm.sh    (VP9 conversions)
-#   3. ffmpeg/posters.sh        (JPEG posters)
-#   4. stage_assets.sh          (sync outputs into site/assets)
+# Build every generated file of the site, in order:
+#   1. manim/render_scenes.sh   Manim renders        -> build/manim/<theme>
+#   2. ffmpeg/encode_clips.sh   clips and posters    -> site/media/<theme>
+#   3. cli/stage_assets.sh      figures              -> site/assets/images
 #
-# All arguments are forwarded to each step where applicable.
+# Theme arguments (light, dark) are passed on to the first two steps.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-run_step() {
-  local script="$1"
-  shift
-  echo "==> ${script} $*"
-  "${script}" "$@"
-}
-
-run_step "${SCRIPT_DIR}/../manim/render_scenes.sh" "$@"
-run_step "${SCRIPT_DIR}/../ffmpeg/encode_webm.sh" "$@"
-run_step "${SCRIPT_DIR}/../ffmpeg/posters.sh" "$@"
-run_step "${SCRIPT_DIR}/stage_assets.sh" "$@"
+"${SCRIPT_DIR}/../manim/render_scenes.sh" "$@"
+"${SCRIPT_DIR}/../ffmpeg/encode_clips.sh" "$@"
+"${SCRIPT_DIR}/stage_assets.sh"
 
 echo "Media build complete."
