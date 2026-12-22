@@ -8,43 +8,57 @@ from the lightweight site that gets deployed.
 
 ## Layout
 
-- `site/` – deployable artefacts (HTML, favicon, posters, optimised videos)
-- `assets/` – version-controlled research assets (figures, data extracts)
-- `tools/` – media pipeline
-  - `manim/` – Manim project (`nsf_sde_scenes`) and helpers
-  - `ffmpeg/` – encoding and poster extraction utilities
-  - `cli/` – orchestration scripts (render → encode → stage)
-- `build/` – throw-away outputs created during local or CI builds
-- `docs/` – long-form documentation or supplementary notes
+- `site/` – the deployed page
+  - `css/style.css` – stylesheet shared with the other project pages; keep it
+    byte-identical to theirs and put page-specific rules in `css/page.css`
+  - `js/main.js` – shared behaviour (theme, maths, clip sources, copy button);
+    page-specific behaviour is in `js/page.js`
+  - `media/<theme>/` – the clips and their posters, light and dark (committed)
+  - `og.png`, `sitemap.xml` – link preview image and sitemap
+- `assets/` – version-controlled figures, copied to `site/assets/images` on deploy
+- `tools/` – media pipeline and checks
+  - `manim/` – Manim project (`nsf_sde_scenes`) and render script
+  - `ffmpeg/encode_clips.sh` – H.264 clips and WebP posters
+  - `cli/` – orchestration scripts (render → encode → copy figures)
+  - `build_og.py` – builds `site/og.png`
+  - `check_wording.py` – compares the visible text and links of two versions of the page
+  - `verify_page.py` – loads the page in Chromium at two widths and both themes
+- `build/` – throw-away render outputs
+- `docs/` – notes and review reports
 
 ## Typical workflow
 
 ```bash
 # Render scenes into build/manim/<theme>
-./tools/manim/render_scenes.sh [dark|light]
+./tools/manim/render_scenes.sh [light|dark]
 
-# Convert to WebM + extract posters
-./tools/ffmpeg/encode_webm.sh [dark|light]
-./tools/ffmpeg/posters.sh [dark|light]
+# Encode the clips and posters into site/media/<theme>
+./tools/ffmpeg/encode_clips.sh [light|dark]
 
-# Run the entire pipeline and stage files into site/assets
-./tools/cli/build_media.sh [dark|light]
+# Run the whole pipeline (render, encode, copy figures)
+./tools/cli/build_media.sh [light|dark]
+
+# Preview and check the page
+./tools/cli/stage_assets.sh
+python3 -m http.server -d site 8765
+uv run --with playwright python tools/verify_page.py http://127.0.0.1:8765/ /tmp/shots
 ```
 
-The scripts rely on `uv` and `manim` being available. The render step
-automatically resolves dependencies from `tools/manim/pyproject.toml`.
+The scripts rely on `uv` and `ffmpeg`. The render step resolves Manim from
+`tools/manim/pyproject.toml`; set `MANIM_UV_PROJECT` to render with another
+uv project that already has Manim installed.
 
 ## Continuous integration
 
-GitHub workflow definitions live under `.github/workflows/` (see
-`build-media.yml` for automated rendering and `deploy.yml` for publishing).
+`deploy.yml` copies the figures into `site/` and publishes it; the clips are
+committed, so nothing is rendered on deploy. `build-media.yml` re-renders the
+clips on demand and uploads them as an artefact.
 
 ## Local development tips
 
-- Generated files live under `build/`; wipe the directory to start fresh.
+- Render outputs live under `build/`; wipe the directory to start fresh.
 - Keep long-lived source artefacts (SVG, reference data) under `assets/`.
-- Commit only the optimised media inside `site/assets/` to keep diffs and
-  deploy size small.
+- After changing a scene, re-run the pipeline and commit `site/media/`.
 
 ## License
 

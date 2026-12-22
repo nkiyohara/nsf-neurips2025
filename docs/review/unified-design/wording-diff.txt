@@ -1,0 +1,52 @@
+== Visible text: 307 entries before, 314 after ==
+--- before
++++ after
+@@ -1 +1,7 @@
++Neural Stochastic Flows
++Abstract
++Method
++Results
++Related work
++BibTeX
+ NeurIPS 2025
+@@ -306,2 +312,3 @@
+ BibTeX
++Copy
+ @inproceedings{kiyohara2025neural, title = {Neural Stochastic Flows: Solver-Free Modelling and Inference for {SDE} Solutions}, author = {Naoki Kiyohara and Edward Johns and Yingzhen Li}, booktitle = {Advances in Neural Information Processing Systems}, year = {2025} }
+
+== Links (href | link text): 54 entries before, 60 after ==
+--- before
++++ after
+@@ -1 +1,7 @@
++#top | Neural Stochastic Flows
++#abstract | Abstract
++#motivation | Method
++#results | Results
++#related-work | Related work
++#bibtex | BibTeX
+ https://neurips.cc/virtual/2025/loc/san-diego/poster/118182 | NeurIPS 2025
+
+== Images (src | alt): 14 entries before, 14 after ==
+--- before
++++ after
+@@ -13,2 +13,2 @@
+ assets/images/smmnist/latent_nsf_onestep.png | One-step Latent NSF Stochastic Moving MNIST predictions
+-about:blank | 
++None | 
+
+== Attribute text (aria-label, title, alt): 33 entries before, 33 after ==
+--- before
++++ after
+@@ -1 +1,3 @@
++nav[aria-label]: Page sections
++button[aria-label]: Switch between light and dark theme
+ img[alt]: Graphical model for a standard variational state-space model
+@@ -29,4 +31,2 @@
+ span[aria-label]: Solver-free
+-button[aria-label]: Copy BibTeX
+-button[title]: Copy BibTeX
+ div[aria-label]: Expanded figure view
+
+== Title and description: 2 entries before, 2 after ==
+no difference
+
