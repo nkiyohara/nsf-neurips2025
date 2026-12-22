@@ -4,8 +4,9 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'tools/**'
-      - 'site/**'
+      - 'tools/manim/**'
+      - 'tools/ffmpeg/**'
+      - 'tools/cli/build_media.sh'
       - '.github/workflows/build-media.yml'
 
 jobs:
