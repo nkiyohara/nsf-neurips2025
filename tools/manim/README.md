@@ -10,12 +10,13 @@ on the NSF NeurIPS 2025 project page.
 Usage (from the repository root):
 
 ```bash
-uv run --project tools/manim manim -a tools/manim/nsf_sde_scenes/scenes.py
 ./tools/manim/render_scenes.sh            # render both themes
-./tools/manim/render_scenes.sh dark light # pass themes explicitly
+./tools/manim/render_scenes.sh light dark # pass themes explicitly
 ```
 
-Downstream conversion and staging steps live in `tools/ffmpeg` and `tools/cli`.
+Renders are 1920x1080 at 30 fps. Palette, fonts and line weights follow the
+scenes of the other project pages (light background `#ffffff`, dark `#0b1120`).
+Encoding lives in `tools/ffmpeg/encode_clips.sh`, orchestration in `tools/cli`.
 
 ## System dependencies
 
