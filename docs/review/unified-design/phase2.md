@@ -186,3 +186,92 @@ were not read from top to bottom.
    frame and the lightbox with the grid.
 4. The JSON-LD differences listed above were left as they are.
 5. The IA repository has an untracked `shots/` folder that is not mine; it is untouched.
+
+## Phase 2 fixes
+
+Changes after the three reviews (`p2_opus.md`, `p2_astra.md`, `p2_neon.md`; all three approved
+with changes). Nothing was pushed.
+
+### 1. Keyboard focus stays inside the open lightbox (all three reviewers)
+
+In the shared `site/js/main.js`, inside the lightbox block:
+
+- the dialog gets `aria-modal="true"`;
+- while it is open, every other child of `<body>` is `inert`, so neither Tab nor a screen
+  reader reaches the page behind; this is undone on close, before focus goes back to the
+  picture that opened it;
+- Tab and Shift+Tab move between the close button and the picture when the picture pans
+  sideways, and stay on the close button otherwise. A wide picture that fits at desktop width
+  is therefore no longer a Tab stop (Astra's note).
+
+The attribute is set by the script, so neither `index.html` changed. The file is byte-identical
+in the three repositories again (sha256 `8e997f8b…31cee`, replacing the `365c7035…` given at
+the top of this report). `style.css` is unchanged (`a24e374c…3a35d`).
+
+`tools/check_shared.py` now tests this for every picture: three Tab and three Shift+Tab
+presses must stay inside the lightbox in the expected order, the dialog must have
+`aria-modal`, the rest of the page must be inert while it is open and not inert after it
+closes. Escape, the close button and a backdrop click still close it, and focus returns to
+the opener. Run against the NSF page with the previous `main.js`, the check fails for all 13
+pictures at both widths and in both themes (52 "Tab order" failures); with the new file it
+passes.
+
+### 2. No commit loads a deleted `page.js` (Astra, Neon, Opus)
+
+On the two local, unpushed `feat/unified-design` branches the commit that deleted
+`site/js/page.js` and the later commit that stopped loading it were folded into one commit,
+"refactor: move the accordion, picture grid and lightbox to the shared stylesheet and script".
+The other commits follow unchanged in content. The branches were rewritten with `commit-tree`,
+so no working-tree file was touched.
+
+| Repository | Head before | Tree before | Head after the rewrite | Tree after the rewrite |
+|---|---|---|---|---|
+| NSF | `c92498d` | `b89df0824ae1a95eec379028e267d8add291907e` | `8677aa4` | `b89df0824ae1a95eec379028e267d8add291907e` |
+| OHSVGP | `078bef0` | `b20472f35b32d7dfbd2d775051af0f3874d86346` | `4648ee7` | `b20472f35b32d7dfbd2d775051af0f3874d86346` |
+
+The trees are identical before and after the rewrite. The commits added on top change only:
+
+- NSF: `site/js/main.js` (item 1, `7278406`), `tools/check_shared.py` (`72ec48e`), and this
+  section of the report;
+- OHSVGP: `site/js/main.js` (item 1, `c52b4b6`, tree `fbec9aeb989826ab72c1d1041ba7faa8fbd25555`);
+  `git diff --stat 078bef0 c52b4b6` lists that one file;
+- IA: `site/js/main.js` (`61f7dd1` on `feat/shared-components`), committed by explicit path.
+  The other editor's files under `site/media/`, `tools/cut_clips.sh` and `shots/` were not
+  staged, stashed or changed.
+
+Every commit between `origin/main` and the head of each branch (16 on NSF at the time of the
+check, 19 on OHSVGP) was checked: none has an `index.html` that loads `js/page.js` without the
+file being present.
+
+### 3. Sticky first column for wide tables on phones (Opus, optional): not done
+
+The rule cannot go into the shared stylesheet with the IA tables unchanged. A pinned cell
+needs an opaque background, or the scrolled numbers show through it. IA's `tr.ours` rows carry
+a translucent accent tint on the row, and its rows change background on hover; an opaque
+first cell would cover the tint, which changes IA pixels at 390 px although no IA table
+scrolls there. Avoiding that needs extra rules for the tinted, hovered and group-heading rows,
+which is more than a small change this close to publishing. The NSF Lorenz table behaves as on
+the live page: the caption stays in view, the method names scroll away.
+
+### Not applied
+
+- Neon's finding 4 (remove `is-wide` and the dark-theme classes on close; the lazy-image case
+  in the 2.5 : 1 test): marked non-blocking by the reviewer, and `open()` resets both each
+  time.
+- Neon's finding 3 is a note for the merge: on OHSVGP merge into `origin/main`, not the stale
+  local `main`; on IA do not sweep in the other editor's uncommitted media.
+
+### Checks rerun
+
+- Wording, same tools and references as above: the three outputs are byte-identical to
+  [`phase2/wording-ia.txt`](phase2/wording-ia.txt), [`phase2/wording-nsf.txt`](phase2/wording-nsf.txt)
+  and [`phase2/wording-hipposvgp.txt`](phase2/wording-hipposvgp.txt). No `index.html` changed
+  in this round.
+- The twelve Chromium runs (three pages, 1280 and 390 px, light and dark) with the extended
+  `tools/check_shared.py`: all "ok", the same twelve lines as
+  [`phase2/check.txt`](phase2/check.txt).
+- `cmp` of `style.css` and `main.js` across the three repositories: identical.
+- The IA pixel comparison was not rerun: `style.css` is unchanged and the new script lines sit
+  inside the block that runs only when a page has `#figure-lightbox`, which IA does not.
+- The screenshots in `phase2/screenshots/` were not regenerated; the pages look the same.
+- Not checked, as before: Safari, Firefox, real phones, screen-reader output.
