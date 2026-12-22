@@ -18,12 +18,13 @@
   <meta property="og:image" content="https://nkiyohara.github.io/nsf-neurips2025/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Teaser illustration for Neural Stochastic Flows">
+  <meta property="og:image:alt" content="Neural Stochastic Flows, NeurIPS 2025: one-step and two-step transitions whose distributions are matched">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Neural Stochastic Flows: Solver-Free Modelling and Inference for SDE Solutions">
   <meta name="twitter:description"
     content="Solver-free modelling and inference for SDE solutions with conditional normalising flows.">
   <meta name="twitter:image" content="https://nkiyohara.github.io/nsf-neurips2025/og.png">
+  <meta name="twitter:image:alt" content="Neural Stochastic Flows, NeurIPS 2025: one-step and two-step transitions whose distributions are matched">
   <meta name="citation_title" content="Neural Stochastic Flows: Solver-Free Modelling and Inference for SDE Solutions">
   <meta name="citation_author" content="Naoki Kiyohara">
   <meta name="citation_author" content="Edward Johns">
@@ -98,12 +99,6 @@
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     })();
   </script>
-  <!-- Privacy-friendly analytics by Plausible -->
-  <script async src="https://plausible.io/js/pa-bt4rw8IO2JnJxjapJaa2f.js"></script>
-  <script>
-    window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
-    plausible.init();
-  </script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="js/main.js"></script>
@@ -156,7 +151,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <section id="abstract">
         <h2>Abstract</h2>
         <p>Stochastic differential equations (SDEs) are well suited to modelling noisy and/or irregularly-sampled time
@@ -376,7 +371,7 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
             <p>Specifically, for the forward KL (one-step to two-step), we have the upper bound:</p>
             <div class="equation">
               \[
-              \mathcal{L}_{\text{flow, 1-to-2}} = \mathop{\mathbb{E}}_{p_{\boldsymbol{\theta}}(\boldsymbol{x}_{t_k}\mid
+              \mathcal{L}_{\text{flow, 1-to-2}} = \mathop{\mathbb{E}}\limits_{p_{\boldsymbol{\theta}}(\boldsymbol{x}_{t_k}\mid
               \boldsymbol{x}_{t_i})b_{\boldsymbol{\xi}}(\boldsymbol{x}_{t_j}\mid \boldsymbol{x}_{t_i},
               \boldsymbol{x}_{t_k})}\left[\log \frac{p_{\boldsymbol{\theta}}\left(\boldsymbol{x}_{t_k} \mid
               \boldsymbol{x}_{t_i}\right) \, b_{\boldsymbol{\xi}}\left(\boldsymbol{x}_{t_j} \mid \boldsymbol{x}_{t_i},
@@ -388,7 +383,7 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
             <p>And for the reverse KL (two-step to one-step), we have the upper bound:</p>
             <div class="equation">
               \[
-              \mathcal{L}_{\text{flow, 2-to-1}} = \mathop{\mathbb{E}}_{p_{\boldsymbol{\theta}}(\boldsymbol{x}_{t_j}\mid
+              \mathcal{L}_{\text{flow, 2-to-1}} = \mathop{\mathbb{E}}\limits_{p_{\boldsymbol{\theta}}(\boldsymbol{x}_{t_j}\mid
               \boldsymbol{x}_{t_i})p_{\boldsymbol{\theta}}(\boldsymbol{x}_{t_k} \mid \boldsymbol{x}_{t_j})}\left[\log
               \frac{p_{\boldsymbol{\theta}}\left(\boldsymbol{x}_{t_j} \mid \boldsymbol{x}_{t_i}\right) \,
               p_{\boldsymbol{\theta}}\left(\boldsymbol{x}_{t_k} \mid
@@ -507,7 +502,7 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
             =
             \sum_{i=0}^{T}
             \Bigl[
-            -\,\mathop{\mathbb{E}}_{q_{\boldsymbol{\phi}}}
+            -\,\mathop{\mathbb{E}}\limits_{q_{\boldsymbol{\phi}}}
             \bigl[
             \log
             p_{\boldsymbol{\psi}}(\boldsymbol{o}_{t_i}\mid \boldsymbol{x}_{t_i})
@@ -530,7 +525,7 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
           <div class="equation">
             \[
             \mathcal{L}_{\text{skip}} = \sum_{i=0}^{T-\tau}
-            \mathop{\mathbb{E}}_{j \sim \mathcal{U}\{i+2,\,i+\tau\}}
+            \mathop{\mathbb{E}}\limits_{j \sim \mathcal{U}\{i+2,\,i+\tau\}}
             \Bigl[
             \mathrm{KL}\bigl(
             q_{\boldsymbol{\phi}}(\boldsymbol{x}_{t_j}\mid \boldsymbol{o}_{\le t_j})
@@ -904,22 +899,22 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
                 <div class="image-grid">
                   <figure>
                     <img src="assets/images/smmnist/ground_truth_grid.png"
-                      alt="Ground-truth Stochastic Moving MNIST frames" loading="lazy">
+                      alt="Ground-truth Stochastic Moving MNIST frames" loading="lazy" class="dark-media">
                     <figcaption>Ground-truth future frames</figcaption>
                   </figure>
                   <figure>
                     <img src="assets/images/smmnist/latent_sde_grid.png"
-                      alt="Latent SDE Stochastic Moving MNIST predictions" loading="lazy">
+                      alt="Latent SDE Stochastic Moving MNIST predictions" loading="lazy" class="dark-media">
                     <figcaption>Latent SDE rollout</figcaption>
                   </figure>
                   <figure>
                     <img src="assets/images/smmnist/latent_nsf_recursive.png"
-                      alt="Recursive Latent NSF Stochastic Moving MNIST predictions" loading="lazy">
+                      alt="Recursive Latent NSF Stochastic Moving MNIST predictions" loading="lazy" class="dark-media">
                     <figcaption>Latent NSF (recursive)</figcaption>
                   </figure>
                   <figure>
                     <img src="assets/images/smmnist/latent_nsf_onestep.png"
-                      alt="One-step Latent NSF Stochastic Moving MNIST predictions" loading="lazy">
+                      alt="One-step Latent NSF Stochastic Moving MNIST predictions" loading="lazy" class="dark-media">
                     <figcaption>Latent NSF (one-step)</figcaption>
                   </figure>
                 </div>

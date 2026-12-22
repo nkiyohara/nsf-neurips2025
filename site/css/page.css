@@ -120,16 +120,25 @@ figure.wide:not(:last-child) {
 }
 
 /* Line drawings with a transparent background take the colours of the card. */
-[data-theme="dark"] .invert-dark {
+[data-theme="dark"] .invert-dark,
+[data-theme="dark"] .lightbox__content img.invert-dark {
   background: none;
   filter: invert(1);
 }
 
-.image-grid figure.is-lightbox-trigger {
+/* Pictures with a black background of their own need no white frame in the dark theme. */
+[data-theme="dark"] .image-grid img.dark-media,
+[data-theme="dark"] .lightbox__content img.dark-media {
+  background: #000000;
+}
+
+.image-grid figure.is-lightbox-trigger,
+.result-figure.is-lightbox-trigger {
   cursor: zoom-in;
 }
 
-.image-grid figure.is-lightbox-trigger:hover img {
+.image-grid figure.is-lightbox-trigger:hover img,
+.result-figure.is-lightbox-trigger:hover img {
   border-color: var(--muted);
 }
 

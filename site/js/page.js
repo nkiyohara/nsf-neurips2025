@@ -28,7 +28,7 @@
 
 // Image lightbox for figures
 (function () {
-  const figures = document.querySelectorAll('.image-grid figure, figure.figure-one');
+  const figures = document.querySelectorAll('.image-grid figure, figure.result-figure');
   const lightbox = document.getElementById('figure-lightbox');
   if (!figures.length || !lightbox) return;
 
@@ -48,9 +48,10 @@
       lightboxImg.removeAttribute('alt');
       lightboxImg.setAttribute('aria-hidden', 'true');
       lightboxImg.setAttribute('role', 'presentation');
+      lightboxImg.classList.remove('invert-dark', 'dark-media');
     }
     if (lightboxCaption) {
-      lightboxCaption.textContent = '';
+      lightboxCaption.replaceChildren();
       lightboxCaption.style.display = '';
     }
     if (activeTrigger) {
@@ -63,21 +64,21 @@
     const img = fig.querySelector('img');
     if (!img || !lightboxImg) return;
     const caption = fig.querySelector('figcaption');
-    const captionText = caption ? caption.textContent.trim() : '';
     const src = img.currentSrc || img.src;
     if (src) lightboxImg.src = src;
-    lightboxImg.alt = img.alt || captionText || 'Expanded figure';
+    lightboxImg.alt = img.alt || 'Expanded figure';
+    // The picture keeps the treatment it has on the page in the dark theme.
+    ['invert-dark', 'dark-media'].forEach(name => {
+      lightboxImg.classList.toggle(name, img.classList.contains(name));
+    });
     lightboxImg.removeAttribute('aria-hidden');
     lightboxImg.removeAttribute('role');
 
     if (lightboxCaption) {
-      if (captionText) {
-        lightboxCaption.textContent = captionText;
-        lightboxCaption.style.display = '';
-      } else {
-        lightboxCaption.textContent = '';
-        lightboxCaption.style.display = 'none';
-      }
+      // Copy the caption's nodes: its text content would repeat every rendered formula
+      // (KaTeX keeps MathML, the TeX source and the typeset glyphs side by side).
+      lightboxCaption.replaceChildren(...(caption ? caption.cloneNode(true).childNodes : []));
+      lightboxCaption.style.display = caption ? '' : 'none';
     }
 
     activeTrigger = fig;
@@ -92,13 +93,9 @@
     fig.classList.add('is-lightbox-trigger');
     if (!fig.hasAttribute('tabindex')) fig.setAttribute('tabindex', '0');
     if (!fig.hasAttribute('role')) fig.setAttribute('role', 'button');
-    const labelSource = fig.querySelector('figcaption') || fig.querySelector('img');
-    if (labelSource) {
-      const labelText = labelSource.getAttribute('alt') || labelSource.textContent;
-      if (labelText) fig.setAttribute('aria-label', `Expand figure: ${labelText}`);
-    } else {
-      fig.setAttribute('aria-label', 'Expand figure');
-    }
+    // Named from the alt text: this runs before the maths in a caption is rendered.
+    const alt = fig.querySelector('img[alt]')?.alt;
+    fig.setAttribute('aria-label', alt ? `Expand figure: ${alt}` : 'Expand figure');
 
     fig.addEventListener('click', event => {
       event.preventDefault();
