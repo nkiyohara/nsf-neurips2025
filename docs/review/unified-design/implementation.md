@@ -78,9 +78,11 @@ palette (primary `#2563eb` / `#60a5fa`, tertiary `#0f766e` / `#2dd4bf`, highligh
 
 | Clip (`data-clip`) | Scene | Duration | Size | Light | Dark |
 | --- | --- | --- | --- | --- | --- |
-| `euler-maruyama` | `EulerMaruyama` | 14.9 s | 1280x720, 30 fps | 230 kB | 227 kB |
-| `ensemble-density` | `EnsemblePathsToDensity` | 17.4 s | 1280x720, 30 fps | 543 kB | 488 kB |
-| `chapman-kolmogorov` | `ChapmanKolmogorovConsistency` | 12.0 s | 1280x720, 30 fps | 149 kB | 140 kB |
+| `euler-maruyama` | `EulerMaruyama` | 14.9 s | 1280x720, 30 fps | 246 kB | 248 kB |
+| `ensemble-density` | `EnsemblePathsToDensity` | 17.4 s | 1280x720, 30 fps | 568 kB | 513 kB |
+| `chapman-kolmogorov` | `ChapmanKolmogorovConsistency` | 12.0 s | 1280x720, 30 fps | 169 kB | 155 kB |
+
+(Sizes after the phase 1 re-render; see "Phase 1 fixes".)
 
 Each has a `.webp` poster per theme. The live clips were 1280x720 at 60 fps, WebM and MP4.
 
@@ -195,3 +197,91 @@ Listed instead of changing the shared file; each is in `page.css` for now.
 11. **Lock file**: Manim 0.19.0 to 0.22.1.
 12. Left in place although unused: the scene `EnsemblePathsToDensityFinalFrame` (not
     rendered) and `tools/manim/nsf_sde_scenes/utils/`.
+
+## Phase 1 fixes
+
+After the first review (`r1_opus.md`, `r1_astra.md`, `r1_neon.md`; all three "approve with
+changes"). Only findings that concern this page alone are applied here; what the pages
+share is left for phase 2 and listed at the end.
+
+### Applied
+
+| Finding | Reviewer | What was done |
+| --- | --- | --- |
+| Clip labels and equations unreadable at 390 px, smaller than on the old page | Opus 1, Astra 5, Neon 6 | Text in `scenes.py` raised by 1.4x: axis labels 20 to 28 pt, body lines 22 to 30 pt, titles 24/26 to 34 pt, maths scales 0.65/0.70/0.75 to 0.90/1.00/1.05, "Match these distributions" 24 to 30 pt. Word gaps scaled with the text. To make room, the single-plot scenes use a plot 4.6 instead of 5 units high, and the Chapman–Kolmogorov panels are 7.4 x 1.8 instead of 8.2 x 2.0 with the tick and "Time" labels spaced further. Both themes re-rendered and re-encoded, posters and `og.png` rebuilt, contact sheets replaced. Same content, text and durations (14.9, 17.4, 12.0 s). |
+| — the Chapman–Kolmogorov panel titles | Opus 1, Astra 5 | **Only 1.2x, not 1.4x** (26 pt, maths 0.84; Astra proposed 0.82). The two-step line is the widest element: at 1.2x it spans from about 26 px inside the left frame edge to just before the comparison arrow, and anything larger runs into the arrow and "Match these distributions". The one-step title has the same size so the pair matches. The two-step line is centred in the space between the left margin and the arrow, as Astra asked, so it is no longer centred on its panel. |
+| Expectation subscripts beside the E instead of under it | Opus 3, Neon 3 | `\limits` added after `\mathop{\mathbb{E}}` in the four displayed equations (L_flow 1-to-2, L_flow 2-to-1, L_β-NELBO, L_skip). The subscripts are under the E again, as with MathJax, and the two flow lines are narrower. This is a change to the TeX source of four equations and shows as four changed lines in `wording-diff.txt`; the rendered mathematics is that of the old page. |
+| `og:image:alt` describes the old teaser | Opus 2, Neon 4 | Now "Neural Stochastic Flows, NeurIPS 2025: one-step and two-step transitions whose distributions are matched"; `twitter:image:alt` added with the same text. |
+| Lightbox drops `.invert-dark`, so the three diagrams open on white in the dark theme | Neon 1, Astra 2 | `openLightbox` copies the class to the dialog image, `closeLightbox` removes it, and `page.css` applies the inversion inside the dialog. Checked in Chromium, dark, 1280 and 390 px: transparent background, `filter: invert(1)`. |
+| Black SMMNIST grids get white frames in the dark theme | Neon 1 | The four `smmnist/*.png` images carry `class="dark-media"`; in the dark theme their frame is black, on the page and in the dialog. The matplotlib plots keep their white cards. |
+| Dead `figure.figure-one` selector; result plots cannot be zoomed | Neon 2, Astra 3, Opus 6 | Selector is now `figure.result-figure`: the motion-capture and Fréchet-distance plots open in the dialog (13 triggers instead of 11), with the zoom cursor and hover border of the grid figures. |
+| The dialog shows a formula in a caption more than once ("Δt\Delta tΔt.") | Astra 1 | The dialog copies the caption's nodes instead of its text content. The figure's accessible name now comes from the image's alt text, so it never contains TeX delimiters. Checked: the Latent NSF caption shows one typeset Δt. |
+| Analytics script returns 404 | all three | The Plausible `<script>` pair is removed from the head. |
+| `<main>` lost `id="main-content"` | Astra 4 | Restored. |
+| `build-media.yml` renders on every pull request that touches `site/` | Neon 6 | `paths` narrowed to `tools/manim/**`, `tools/ffmpeg/**`, `tools/cli/build_media.sh` and the workflow file. Not run. |
+
+### Not applied, and why
+
+| Finding | Reviewer | Why |
+| --- | --- | --- |
+| Axis labels "less muted" | Astra 5 | The muted colour for axis labels is the reference palette (`#64748b` / `#94a3b8`); changing it would separate these clips from the other pages'. The labels are 1.4x larger instead. |
+| Native controls cover the lower time axis of the Chapman–Kolmogorov clip when paused on a phone | Astra 5 | The browser draws the controls over the bottom of every video; the frame has no room to keep its lower sixth empty. Left as is. |
+| Close button covers the top-right of a diagram in the dialog on phones; wide motion-capture plot should scroll in the dialog | Astra 2, 3 | Lightbox behaviour beyond the bugs above: phase 2, when the lightbox moves into the shared files. |
+| Table captions cut off at 390 px; `table.landscape` first column too wide at 390 px; no cue that wide equations scroll | Opus 4, Astra 3, Neon 5 | Mobile captions and wide tables: phase 2, in the shared stylesheet. |
+| Move generic rules into `style.css` (`figure.wide` spacing, `.venue a`, `button.button:hover`, `.table-note`, `.invert-dark`); topbar hides the fourth link by position | Opus 6, Neon 6 | Shared stylesheet: phase 2. |
+| `span.nowrap` around two β terms not listed in `wording-diff.txt` | Opus 5 | No change needed, as the reviewer says; recorded here: `\(\beta\)-weighted`, `\(\beta\)-NELBO` (twice) are wrapped in `<span class="nowrap">` so the line does not break after the β. The script compares text, not markup. Also new and invisible: ids on the three clip captions. |
+| First frame of the ensemble clip is empty axes; old `assets/videos/…` URLs will 404 after deploy; `teaser.jpg` still copied though unreferenced | Opus, Astra, Neon (notes) | Observations without a requested change. |
+
+### Rules and functions that belong to the shared components (phase 2)
+
+`site/css/page.css`:
+
+- **Accordion**: `.results-accordion details`, `.results-accordion summary` (with
+  `::-webkit-details-marker` and `:hover`), `.summary-left`, `.summary-right`, `.chev`,
+  `details[open] > summary .chev`, `.result-body` and its `:first-child` / `:last-child`
+  rules, `.results-toolbar`; in the 720 px block the `.results-accordion summary` and
+  `.result-body` rules; in the reduced-motion block `.chev`.
+- **Lightbox**: `.lightbox`, `.lightbox.is-active`, `.lightbox__backdrop`,
+  `.lightbox__content`, `.lightbox__content figure`, `.lightbox__content img`,
+  `.lightbox__close` (with `:hover` and `svg`), `body.lightbox-open`,
+  `.image-grid figure.is-lightbox-trigger` and `.result-figure.is-lightbox-trigger` (with
+  `:hover img`), the two `[data-theme="dark"] .lightbox__content img.*` selectors; in the
+  reduced-motion block the `.lightbox` rule.
+- **Small button**: `.button.small`, `button.button:hover`.
+- **Image grid**: `.image-grid`, `.image-grid figure`, `.image-grid img`, the part of
+  `.image-grid img, .result-figure img` that frames a picture,
+  `[data-theme="dark"] .invert-dark`, `[data-theme="dark"] .image-grid img.dark-media`; in
+  the 720 px block the `.image-grid` rules.
+- **Tables at 390 px** (untouched): `table.dense`, `table.landscape` and the shared
+  `table.data caption`.
+
+`site/js/page.js`:
+
+- **Accordion**: the first function (expand / collapse all, `setAll`) and the second
+  (open the `<details>` named by the URL fragment).
+- **Lightbox**: the third function with `openLightbox`, `closeLightbox`, the trigger setup
+  (class, `tabindex`, `role`, `aria-label`, click and key handlers) and the dismiss handlers.
+
+Nothing else is in `page.js`. What stays local to this page in `page.css`: `--no`, `.venue a`,
+`.tagline`, `.table-note`, `.flow-list` / `.checks` / `.flow-badge` / `.check`,
+`figure.wide:not(:last-child)`, `.result-figure`, `table.data sup`, the status cells.
+
+### Checks after the fixes
+
+- `tools/check_wording.py`: the differences are those of the first round plus the four
+  `\limits` lines; no word, number, citation label or link target changed.
+- `tools/verify_page.py`, 1280 and 390 px, light and dark: all four pass (scroll width equals
+  the viewport, 93 equations, 13 images, 3 videos, no console message, no failed request;
+  with Plausible gone there is no request left to filter). Screenshots replaced.
+- The 390 px dark screenshot was read from the header to the end of the latent section and
+  through the results (clips, the four expectations, diagrams, plots, SMMNIST grids); the
+  related-work table at the bottom only as far as its caption.
+- Lightbox in Chromium, dark, at 1280 and 390 px: a diagram, an SMMNIST grid and the
+  motion-capture plot opened and closed with Escape; classes, backgrounds and captions as
+  described above.
+- Contact sheets of all six new clips made; the dark Chapman–Kolmogorov, dark ensemble and
+  light Euler–Maruyama and light Chapman–Kolmogorov sheets were read frame by frame; the
+  light ensemble and dark Euler–Maruyama sheets were not opened (same scene code, other theme).
+- Not run: the workflows; the repo's own Manim environment (clips rendered with the
+  reference environment as before); browsers other than Chromium.
+
