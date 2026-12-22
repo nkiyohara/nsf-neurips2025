@@ -177,6 +177,22 @@ if (lightbox) {
   const treatments = ['invert-dark', 'dark-media'];
   let opener = null;
 
+  // While the lightbox is open it is the only part of the page that can be reached.
+  const closeButton = lightbox.querySelector('.lightbox__close');
+  const setModal = (active) => {
+    for (const element of document.body.children) {
+      if (element !== lightbox) element.inert = active;
+    }
+  };
+  lightbox.setAttribute('aria-modal', 'true');
+  // Tab moves between the close button and, when the picture pans, the picture.
+  lightbox.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    event.preventDefault();
+    const pans = frame.scrollWidth > frame.clientWidth;
+    (pans && document.activeElement === closeButton ? frame : closeButton).focus({ preventScroll: true });
+  });
+
   const close = () => {
     if (!lightbox.classList.contains('is-active')) return;
     lightbox.classList.remove('is-active');
@@ -186,6 +202,7 @@ if (lightbox) {
     image.alt = '';
     image.setAttribute('aria-hidden', 'true');
     caption.replaceChildren();
+    setModal(false);
     opener?.focus({ preventScroll: true });
     opener = null;
   };
@@ -211,7 +228,8 @@ if (lightbox) {
     lightbox.setAttribute('aria-hidden', 'false');
     document.body.classList.add('lightbox-open');
     frame.scrollLeft = 0;
-    lightbox.querySelector('.lightbox__close').focus({ preventScroll: true });
+    setModal(true);
+    closeButton.focus({ preventScroll: true });
   };
 
   for (const figure of document.querySelectorAll('.image-grid figure, figure.framed')) {
