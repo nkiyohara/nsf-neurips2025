@@ -10,9 +10,10 @@ no table caption is clipped; every accordion entry opens and closes by its summa
 "Expand all" / "Collapse all", and a link to it opens it and brings it to the top; every
 lightbox picture opens by click and by Enter, shows its caption once, is not covered by the
 close button, keeps its dark-theme treatment, pans sideways on a phone when it is a strip,
-and closes with Escape, with the close button and with a click on the backdrop. It writes
-one full-page screenshot per width and theme, entries expanded, and prints one line per
-check that fails and one summary line per combination. Exit status 1 if anything failed.
+keeps Tab and Shift+Tab inside it while the page behind is inert, and closes with Escape,
+with the close button and with a click on the backdrop. It writes one full-page screenshot
+per width and theme, entries expanded, and prints one line per check that fails and one
+summary line per combination. Exit status 1 if anything failed.
 """
 
 from __future__ import annotations
@@ -148,14 +149,46 @@ def check_lightbox(page: Page, width: int, theme: str, fail) -> int:
                 fail(f"lightbox {name}: {key} is false")
         if state["covered"]:
             fail(f"lightbox {name}: close button covers the picture")
-        if not state["label"].startswith("Expand figure: ") or "$" in state["label"] or "\\(" in state["label"]:
+        if (
+            not state["label"].startswith("Expand figure: ")
+            or "$" in state["label"]
+            or "\\(" in state["label"]
+        ):
             fail(f"lightbox {name}: accessible name {state['label']!r}")
-        if theme == "dark" and state["inverted"] != ("invert-dark" in (figure.locator("img").get_attribute("class") or "")):
+        if theme == "dark" and state["inverted"] != (
+            "invert-dark" in (figure.locator("img").get_attribute("class") or "")
+        ):
             fail(f"lightbox {name}: inversion does not follow the page")
         if state["wide"] != state["pans"] and width == 390:
             fail(f"lightbox {name}: wide={state['wide']} but pans={state['pans']}")
         if width != 390 and state["pans"]:
             fail(f"lightbox {name}: pans sideways at {width} px")
+        # Keyboard focus stays inside the open lightbox: Tab and Shift+Tab move between the close
+        # button and, when the picture pans, the picture; the rest of the page cannot be reached.
+        stops = []
+        for key in ("Tab", "Tab", "Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab"):
+            page.keyboard.press(key)
+            stops.append(
+                page.evaluate(
+                    """() => {
+                    const box = document.getElementById('figure-lightbox'), at = document.activeElement;
+                    if (!box.contains(at)) return 'outside';
+                    return at.matches('.lightbox__close') ? 'close' : at.tagName.toLowerCase();
+                }"""
+                )
+            )
+        expected = ["figure", "close"] * 3 if state["pans"] else ["close"] * 6
+        if stops != expected:
+            fail(f"lightbox {name}: Tab order {stops}, expected {expected}")
+        modal = page.evaluate(
+            """() => {
+                const box = document.getElementById('figure-lightbox');
+                return box.getAttribute('aria-modal') === 'true'
+                    && [...document.body.children].every(e => e === box || e.inert);
+            }"""
+        )
+        if not modal:
+            fail(f"lightbox {name}: the page behind is not inert")
         if index % 3 == 0:
             page.keyboard.press("Escape")
         elif index % 3 == 1:
@@ -170,6 +203,8 @@ def check_lightbox(page: Page, width: int, theme: str, fail) -> int:
             index,
         ):
             fail(f"lightbox {name}: focus did not return to the picture")
+        if page.evaluate("[...document.body.children].some(e => e.inert)"):
+            fail(f"lightbox {name}: the page stays inert after closing")
     return count
 
 
@@ -190,13 +225,20 @@ def check(url: str, out: Path) -> bool:
                 )
                 context.on(
                     "console",
-                    lambda m: m.type in ("error", "warning") and problems.append(f"console {m.type}: {m.text}"),
+                    lambda m: (
+                        m.type in ("error", "warning") and problems.append(f"console {m.type}: {m.text}")
+                    ),
                 )
                 context.on(
                     "requestfailed",
-                    lambda r: "ERR_ABORTED" not in (r.failure or "") and problems.append(f"request failed: {r.url}"),
+                    lambda r: (
+                        "ERR_ABORTED" not in (r.failure or "") and problems.append(f"request failed: {r.url}")
+                    ),
                 )
-                context.on("response", lambda r: r.status >= 400 and problems.append(f"HTTP {r.status}: {r.url}"))
+                context.on(
+                    "response",
+                    lambda r: r.status >= 400 and problems.append(f"HTTP {r.status}: {r.url}"),
+                )
                 page = context.new_page()
                 page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
                 page.goto(url, wait_until="networkidle")
@@ -206,7 +248,9 @@ def check(url: str, out: Path) -> bool:
                 videos = check_videos(page, theme, fail)
                 entries = check_accordion(page, url, fail)
                 pictures = check_lightbox(page, width, theme, fail)
-                page.evaluate("document.querySelectorAll('.accordion > details').forEach(d => { d.open = true; })")
+                page.evaluate(
+                    "document.querySelectorAll('.accordion > details').forEach(d => { d.open = true; })"
+                )
                 tables = check_tables(page, fail)
                 scroll, client = page.evaluate(
                     "[document.documentElement.scrollWidth, document.documentElement.clientWidth]"
