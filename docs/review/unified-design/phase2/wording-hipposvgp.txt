@@ -1,0 +1,72 @@
+--- /tmp/p2/w/hb.text.txt
++++ /tmp/p2/w/ha.text.txt
+@@ -1 +1,8 @@
++OHSVGP
++Abstract
++Motivation
++Approach
++Algorithms
++Experiments
++BibTeX
+ NeurIPS
+@@ -2692,2 +2699,3 @@
+ BibTeX
++Copy
+ @inproceedings{chen2025hipposvgp,
+--- /tmp/p2/w/hb.hrefs.txt
++++ /tmp/p2/w/ha.hrefs.txt
+@@ -1 +1,8 @@
++#top	OHSVGP
++#abstract	Abstract
++#motivation	Motivation
++#approach	Approach
++#algorithms	Algorithms
++#results	Experiments
++#bibtex	BibTeX
+ https://neurips.cc/virtual/2025/loc/san-diego/poster/119335	NeurIPS 2025
+--- /tmp/p2/w/hb.attrs.txt
++++ /tmp/p2/w/ha.attrs.txt
+@@ -1 +1,3 @@
++nav	aria-label	Page sections
++button	aria-label	Switch between light and dark theme
+ img	alt	Combined Solar Irradiance and Audio NLPD curves with M ∈ {50,150,100,200}
+@@ -17,4 +19,2 @@
+ img	alt	ERA5 NLPD comparison with 100 inducing points
+-button	aria-label	Copy BibTeX
+-button	title	Copy BibTeX
+ div	aria-label	Expanded figure view
+--- /tmp/p2/w/hb.head.txt
++++ /tmp/p2/w/ha.head.txt
+@@ -5,8 +5,11 @@
+ link	canonical	https://nkiyohara.github.io/ohsvgp-neurips2025/
++meta	og:type	article
++meta	og:site_name	OHSVGP
++meta	og:url	https://nkiyohara.github.io/ohsvgp-neurips2025/
+ meta	og:title	Recurrent Memory for Online Interdomain Gaussian Processes
+ meta	og:description	Online HiPPO Sparse Variational Gaussian Processes (OHSVGP) maintain long-term memory for streaming data via recurrent interdomain inducing features.
+-meta	og:type	article
+-meta	og:url	https://nkiyohara.github.io/ohsvgp-neurips2025/
+-meta	og:image	https://nkiyohara.github.io/ohsvgp-neurips2025/assets/images/fourier_hippo.png
+-meta	og:image:alt	Visual abstract for Recurrent Memory for Online Interdomain Gaussian Processes
++meta	og:image	https://nkiyohara.github.io/ohsvgp-neurips2025/og.png
++meta	og:image:width	1200
++meta	og:image:height	630
++meta	og:image:alt	Title card for Recurrent Memory for Online Interdomain Gaussian Processes (NeurIPS 2025) with the streaming comparison after ten tasks
+ meta	twitter:card	summary_large_image
+@@ -14,3 +17,14 @@
+ meta	twitter:description	Online HiPPO Sparse Variational Gaussian Processes (OHSVGP) maintain long-term memory for streaming data via recurrent interdomain inducing features.
+-meta	twitter:image	https://nkiyohara.github.io/ohsvgp-neurips2025/assets/images/fourier_hippo.png
+-meta	color-scheme	dark light
++meta	twitter:image	https://nkiyohara.github.io/ohsvgp-neurips2025/og.png
++meta	twitter:image:alt	Title card for Recurrent Memory for Online Interdomain Gaussian Processes (NeurIPS 2025) with the streaming comparison after ten tasks
++meta	citation_title	Recurrent Memory for Online Interdomain Gaussian Processes
++meta	citation_author	Wenlong Chen
++meta	citation_author	Naoki Kiyohara
++meta	citation_author	Harrison Bo Hua Zhu
++meta	citation_author	Jacob Curran-Sebastian
++meta	citation_author	Samir Bhatt
++meta	citation_author	Yingzhen Li
++meta	citation_publication_date	2025
++meta	citation_conference_title	Advances in Neural Information Processing Systems
++meta	citation_arxiv_id	2502.08736
++meta	citation_pdf_url	https://arxiv.org/pdf/2502.08736

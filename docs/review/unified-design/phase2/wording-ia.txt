@@ -1,0 +1,15 @@
+== Visible text: 463 entries before, 463 after ==
+no difference
+
+== Links (href | link text): 81 entries before, 81 after ==
+no difference
+
+== Images (src | alt): 0 entries before, 0 after ==
+no difference
+
+== Attribute text (aria-label, title, alt): 249 entries before, 249 after ==
+no difference
+
+== Title and description: 9 entries before, 9 after ==
+no difference
+
