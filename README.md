@@ -9,10 +9,12 @@ from the lightweight site that gets deployed.
 ## Layout
 
 - `site/` – the deployed page
-  - `css/style.css` – stylesheet shared with the other project pages; keep it
-    byte-identical to theirs and put page-specific rules in `css/page.css`
-  - `js/main.js` – shared behaviour (theme, maths, clip sources, copy button);
-    page-specific behaviour is in `js/page.js`
+  - `css/style.css`, `js/main.js` – stylesheet and script shared by the three project
+    pages; keep them byte-identical to the Interdomain Attention copy. They hold every
+    shared component: top bar, header, cards, tables, clips, accordion, picture grids,
+    lightbox, BibTeX box
+  - `css/page.css` – what only this page has (table variants, status marks); there is no
+    page script
   - `media/<theme>/` – the clips and their posters, light and dark (committed)
   - `og.png`, `sitemap.xml` – link preview image and sitemap
 - `assets/` – version-controlled figures, copied to `site/assets/images` on deploy
@@ -23,6 +25,8 @@ from the lightweight site that gets deployed.
   - `build_og.py` – builds `site/og.png`
   - `check_wording.py` – compares the visible text and links of two versions of the page
   - `verify_page.py` – loads the page in Chromium at two widths and both themes
+  - `check_shared.py` – the same for any of the three pages, and exercises every accordion
+    entry and lightbox picture
 - `build/` – throw-away render outputs
 - `docs/` – notes and review reports
 
