@@ -102,7 +102,6 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="js/page.js"></script>
 </head>
 
 <body>
@@ -110,10 +109,10 @@
     <div class="topbar-inner">
       <a class="topbar-name" href="#top">Neural Stochastic Flows</a>
       <ul class="topbar-links">
-        <li><a href="#abstract">Abstract</a></li>
+        <li class="hide-mobile"><a href="#abstract">Abstract</a></li>
         <li><a href="#motivation">Method</a></li>
         <li><a href="#results">Results</a></li>
-        <li><a href="#related-work">Related work</a></li>
+        <li class="hide-mobile"><a href="#related-work">Related work</a></li>
         <li><a href="#bibtex">BibTeX</a></li>
       </ul>
       <button class="theme-toggle" type="button" aria-label="Switch between light and dark theme">
@@ -200,9 +199,9 @@ src="media/light/ensemble-density.mp4" aria-describedby="caption-ensemble-densit
             flows</em> when viewed as weak solutions. Here, we define the NSF transition density
           \(p_{\boldsymbol{\theta}}(\boldsymbol{x}_t \mid \boldsymbol{x}_s; s, \Delta t)\), where \(\boldsymbol{x}_s\) and
           \(\boldsymbol{x}_t\) are states at times \(s\) and \(t\) with \(s &lt; t\), and \(\Delta t :=t - s\) is the time gap.</p>
-            <ol class="flow-list">
+            <ol class="numbered">
               <li>
-                <span class="flow-badge">1</span>
+                <span class="badge">1</span>
                 <div>
                   <strong>Independence.</strong>
                   <p>For any \(0 \le t_1 \le \dots \le t_n\), the conditionals
@@ -213,7 +212,7 @@ src="media/light/ensemble-density.mp4" aria-describedby="caption-ensemble-densit
                 </div>
               </li>
               <li>
-                <span class="flow-badge">2</span>
+                <span class="badge">2</span>
                 <div>
                   <strong>Identity.</strong>
                   <p>Evaluating at zero gap recovers the input state: \(p_{\boldsymbol{\theta}}(\boldsymbol{x}_t \mid
@@ -223,7 +222,7 @@ src="media/light/ensemble-density.mp4" aria-describedby="caption-ensemble-densit
                 </div>
               </li>
               <li>
-                <span class="flow-badge">3</span>
+                <span class="badge">3</span>
                 <div>
                   <strong>Flow property.</strong>
                   <p>For any \(0 \le t_i \le t_j \le t_k\), the transition density satisfies the Chapman–Kolmogorov
@@ -241,7 +240,7 @@ src="media/light/ensemble-density.mp4" aria-describedby="caption-ensemble-densit
                 </div>
               </li>
               <li>
-                <span class="flow-badge">4</span>
+                <span class="badge">4</span>
                 <div>
                   <strong>Stationarity (for autonomous SDEs).</strong>
                   <p>When the underlying SDE is time-homogeneous, \(p_{\boldsymbol{\theta}}(\boldsymbol{x}_{t_j}\mid
@@ -414,7 +413,7 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
               2017</a>) that extend the variational autoencoder framework (<a href="https://arxiv.org/abs/1312.6114"
               target="_blank" rel="noopener">Kingma and Welling, 2014</a>; <a href="https://arxiv.org/abs/1401.4082"
               target="_blank" rel="noopener">Rezende et&nbsp;al., 2014</a>) with NSF transition kernels.</p>
-        <div class="image-grid">
+        <div class="image-grid small">
           <figure>
             <img src="assets/images/latent/vssm.svg" alt="Graphical model for a standard variational state-space model"
               loading="lazy" class="invert-dark">
@@ -556,27 +555,27 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
 
         <p>Detailed experimental configurations are documented in the paper.</p>
 
-        <div class="results-toolbar">
+        <div class="accordion-toolbar">
           <button class="button small" type="button" data-toggle-details="open">Expand all</button>
           <button class="button small" type="button" data-toggle-details="close">Collapse all</button>
         </div>
 
-        <div class="results-accordion">
+        <div class="accordion">
 
           <!-- 1) Stochastic Lorenz -->
           <details id="lorenz">
             <summary>
-              <span class="summary-left">
+              <span class="accordion-title">
                 <span class="chev">›</span>
                 Stochastic Lorenz Attractor
               </span>
-              <span class="summary-right">KL vs Compute • Figures & Table</span>
+              <span class="accordion-note">KL vs Compute • Figures & Table</span>
             </summary>
-            <div class="result-body">
+            <div class="accordion-body">
                 <p>NSF matches the ground-truth attractor while remaining solver-free. Independent one-step samples stay
                   on the correct manifold, unlike solver-based neural SDEs that either diffuse or collapse when rolled
                   forward.</p>
-                <div class="image-grid">
+                <div class="image-grid small">
                   <figure>
                     <img src="assets/images/lorenz/lorenz_gt.png" alt="Ground-truth Lorenz trajectories"
                       loading="lazy">
@@ -741,13 +740,13 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
           <!-- 2) CMU Mocap -->
           <details id="mocap">
             <summary>
-              <span class="summary-left">
+              <span class="accordion-title">
                 <span class="chev">›</span>
                 CMU Motion Capture
               </span>
-              <span class="summary-right">Test MSE • Trade-off Plot</span>
+              <span class="accordion-note">Test MSE • Trade-off Plot</span>
             </summary>
-            <div class="result-body">
+            <div class="accordion-body">
                 <p>Latent NSF delivers the strongest extrapolation accuracy while remaining orders of magnitude faster
                   than solver-based latent SDEs. Setup&nbsp;1 evaluates within-horizon forecasting, and Setup&nbsp;2
                   withholds the final third of each sequence during training.</p>
@@ -833,7 +832,7 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
                     target="_blank" rel="noopener">sde-matching-mocap</a>.</p>
                 <p class="table-note">Runtime per 100 samples (JAX): latent SDE 75&nbsp;ms vs. Latent NSF 3.5&nbsp;ms.
                 </p>
-                <figure class="result-figure">
+                <figure class="framed">
                   <img src="assets/images/mocap_tradeoff.svg" alt="Runtime-accuracy trade-off on CMU Motion Capture"
                     loading="lazy">
                   <figcaption>Latent NSF dominates the runtime/accuracy frontier on both forecasting (left) and
@@ -845,13 +844,13 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
           <!-- 3) Stochastic Moving MNIST -->
           <details id="smmnist">
             <summary>
-              <span class="summary-left">
+              <span class="accordion-title">
                 <span class="chev">›</span>
                 Stochastic Moving MNIST
               </span>
-              <span class="summary-right">FD Metrics • Grids</span>
+              <span class="accordion-note">FD Metrics • Grids</span>
             </summary>
-            <div class="result-body">
+            <div class="accordion-body">
                 <p>On video forecasting, Latent NSF preserves appearance quality while modelling stochastic futures.
                   One-step sampling excels on static structure, and recursive rollout remains competitive on dynamics.
                 </p>
@@ -890,13 +889,13 @@ src="media/light/chapman-kolmogorov.mp4" aria-describedby="caption-chapman-kolmo
 </div>
                 <p class="table-note">Dynamics FD is undefined for one-step NSF because it predicts the marginal
                   distribution rather than multi-step trajectories.</p>
-                <figure class="result-figure small">
+                <figure class="framed small">
                   <img src="assets/images/smmnist_fd.svg" alt="Fréchet distance comparison on Stochastic Moving MNIST"
                     loading="lazy">
                   <figcaption>Latent NSF improves static fidelity while maintaining competitive frame-wise quality;
                     recursive rollout remains close on dynamics.</figcaption>
                 </figure>
-                <div class="image-grid">
+                <div class="image-grid small">
                   <figure>
                     <img src="assets/images/smmnist/ground_truth_grid.png"
                       alt="Ground-truth Stochastic Moving MNIST frames" loading="lazy" class="dark-media">

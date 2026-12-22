@@ -1,4 +1,5 @@
-// Theme toggle, theme-matched video sources, play-in-view, maths rendering, BibTeX copy.
+// Theme toggle, theme-matched video sources, play-in-view, maths rendering, BibTeX copy,
+// and, on pages that have them, the accordion and the picture lightbox.
 
 const root = document.documentElement;
 const videos = [...document.querySelectorAll('video[data-clip]')];
@@ -123,5 +124,115 @@ for (const button of document.querySelectorAll('[data-copy]')) {
       button.textContent = 'Selected';
     }
     setTimeout(() => (button.textContent = 'Copy'), 1600);
+  });
+}
+
+// Accordion: "Expand all" and "Collapse all".
+const entries = [...document.querySelectorAll('.accordion > details')];
+for (const button of document.querySelectorAll('[data-toggle-details]')) {
+  button.addEventListener('click', () => {
+    const open = button.dataset.toggleDetails === 'open';
+    for (const entry of entries) entry.open = open;
+  });
+}
+
+// A link to an entry opens it. On the first load the scroll waits for the fonts and the
+// maths, which change the height of everything above the entry.
+function linkedEntry() {
+  const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  return entries.includes(target) ? target : null;
+}
+
+const linked = linkedEntry();
+if (linked) {
+  linked.open = true;
+  window.addEventListener(
+    'load',
+    async () => {
+      await Promise.all([document.fonts.ready, window.MathJax?.startup?.promise]);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (linkedEntry() === linked) linked.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }),
+      );
+    },
+    { once: true },
+  );
+}
+
+window.addEventListener('hashchange', () => {
+  const entry = linkedEntry();
+  if (!entry) return;
+  entry.open = true;
+  entry.scrollIntoView({ block: 'start' });
+});
+
+// Lightbox: a click on a framed picture shows it at full width with its caption.
+const lightbox = document.getElementById('figure-lightbox');
+if (lightbox) {
+  const image = lightbox.querySelector('img');
+  const caption = lightbox.querySelector('figcaption');
+  const frame = image.closest('figure');
+  // How a picture is treated in the dark theme carries over from the page.
+  const treatments = ['invert-dark', 'dark-media'];
+  let opener = null;
+
+  const close = () => {
+    if (!lightbox.classList.contains('is-active')) return;
+    lightbox.classList.remove('is-active');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lightbox-open');
+    image.removeAttribute('src');
+    image.alt = '';
+    image.setAttribute('aria-hidden', 'true');
+    caption.replaceChildren();
+    opener?.focus({ preventScroll: true });
+    opener = null;
+  };
+
+  const open = (figure) => {
+    const source = figure.querySelector('img');
+    const sourceCaption = figure.querySelector('figcaption');
+    image.src = source.currentSrc || source.src;
+    image.alt = source.alt;
+    image.removeAttribute('aria-hidden');
+    for (const name of treatments) image.classList.toggle(name, source.classList.contains(name));
+    // The caption's nodes are copied: its text content would repeat every rendered formula.
+    caption.replaceChildren(...(sourceCaption ? sourceCaption.cloneNode(true).childNodes : []));
+    caption.hidden = !sourceCaption;
+    // A strip of panels pans sideways on a phone (see the stylesheet); it takes keyboard
+    // focus so that the arrow keys pan it too.
+    const wide = source.naturalWidth > 2.5 * source.naturalHeight;
+    lightbox.classList.toggle('is-wide', wide);
+    if (wide) frame.tabIndex = 0;
+    else frame.removeAttribute('tabindex');
+    opener = figure;
+    lightbox.classList.add('is-active');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lightbox-open');
+    frame.scrollLeft = 0;
+    lightbox.querySelector('.lightbox__close').focus({ preventScroll: true });
+  };
+
+  for (const figure of document.querySelectorAll('.image-grid figure, figure.framed')) {
+    const name = figure.querySelector('img').alt || figure.querySelector('figcaption')?.textContent.trim();
+    figure.tabIndex = 0;
+    figure.setAttribute('role', 'button');
+    figure.setAttribute('aria-label', name ? `Expand figure: ${name}` : 'Expand figure');
+    figure.addEventListener('click', () => open(figure));
+    figure.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        open(figure);
+      }
+    });
+  }
+
+  for (const control of lightbox.querySelectorAll('[data-lightbox-dismiss]')) {
+    control.addEventListener('click', close);
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
   });
 }

@@ -1,4 +1,5 @@
-/* What this page needs beyond css/style.css, which the project pages share unchanged. */
+/* What only this page has. Everything else, including the accordion, the picture grids
+   and the lightbox, is in css/style.css, which the project pages share unchanged. */
 
 :root {
   --no: #dc2626;
@@ -8,138 +9,10 @@
   --no: #fb7185;
 }
 
-/* ---------- header ---------- */
-
-.venue a {
-  color: inherit;
-  text-decoration-color: var(--line);
-}
-
-.venue a:hover {
-  text-decoration-color: currentColor;
-}
-
-.tagline {
-  max-width: 40rem;
-  margin: 0.9rem auto 0;
-  color: var(--muted);
-  text-wrap: balance;
-}
-
-/* ---------- text ---------- */
-
-.table-note {
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-.flow-list,
-.checks {
-  margin: 0 0 1.1rem;
-  padding: 0;
-  list-style: none;
-}
-
-.flow-list > li,
-.check-line {
-  display: grid;
-  grid-template-columns: 1.75rem minmax(0, 1fr);
-  gap: 0 0.6rem;
-  margin-bottom: 0.9rem;
-}
-
-.flow-list p,
-.checks p {
-  margin: 0.2rem 0 0.45rem;
-}
-
-.flow-badge {
-  display: grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.check {
-  justify-self: center;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* ---------- figures ---------- */
-
-/* In the shared stylesheet a clip ends its card; here text can follow one. */
-figure.wide:not(:last-child) {
-  margin-bottom: 1.5rem;
-}
-
-.image-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 1rem;
-  margin: 1.5rem 0;
-}
-
-.image-grid figure,
-.result-figure {
-  margin: 0;
-  min-width: 0;
-}
-
-.image-grid img,
-.result-figure img {
-  display: block;
-  width: 100%;
-  padding: 0.25rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: #ffffff;
-}
-
-.image-grid img {
-  height: 13rem;
-  object-fit: contain;
-}
-
-.result-figure {
-  margin: 1.5rem 0;
-}
-
-.result-figure img {
-  height: auto;
-}
-
-.result-figure.small {
+/* The Fréchet-distance plot is a single small panel. */
+figure.framed.small {
   max-width: 30rem;
   margin-inline: auto;
-}
-
-/* Line drawings with a transparent background take the colours of the card. */
-[data-theme="dark"] .invert-dark,
-[data-theme="dark"] .lightbox__content img.invert-dark {
-  background: none;
-  filter: invert(1);
-}
-
-/* Pictures with a black background of their own need no white frame in the dark theme. */
-[data-theme="dark"] .image-grid img.dark-media,
-[data-theme="dark"] .lightbox__content img.dark-media {
-  background: #000000;
-}
-
-.image-grid figure.is-lightbox-trigger,
-.result-figure.is-lightbox-trigger {
-  cursor: zoom-in;
-}
-
-.image-grid figure.is-lightbox-trigger:hover img,
-.result-figure.is-lightbox-trigger:hover img {
-  border-color: var(--muted);
 }
 
 /* ---------- tables ---------- */
@@ -158,6 +31,7 @@ table.dense tbody th {
   min-width: 9rem;
 }
 
+/* The related-work table: a text column, then two columns of yes / no marks. */
 table.landscape td {
   text-align: center;
 }
@@ -184,198 +58,13 @@ table.landscape tbody th {
   color: var(--no);
 }
 
-/* ---------- results ---------- */
-
-.results-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.6rem;
-  margin: 0 0 0.75rem;
-}
-
-.button.small {
-  padding: 0.3rem 0.75rem;
-  font-family: inherit;
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-
-button.button:hover {
-  border-color: var(--muted);
-}
-
-.results-accordion details {
-  margin: 0.75rem 0 0;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-}
-
-.results-accordion summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.8rem 1rem;
-  list-style: none;
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.results-accordion summary::-webkit-details-marker {
-  display: none;
-}
-
-.results-accordion summary:hover {
-  background: var(--soft);
-}
-
-.summary-left {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.summary-right {
-  font-size: 0.8125rem;
-  font-weight: 400;
-  color: var(--muted);
-  text-align: right;
-}
-
-.chev {
-  display: grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  flex-shrink: 0;
-  color: var(--muted);
-  transition: transform 0.15s ease;
-}
-
-details[open] > summary .chev {
-  transform: rotate(90deg);
-}
-
-.result-body {
-  padding: 0.25rem 1rem 1rem;
-}
-
-.result-body > :first-child {
-  margin-top: 0;
-}
-
-.result-body > :last-child {
-  margin-bottom: 0;
-}
-
-/* ---------- lightbox ---------- */
-
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(1rem, 4vw, 3rem);
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-}
-
-.lightbox.is-active {
-  visibility: visible;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.lightbox__backdrop {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--page) 70%, #000000);
-  opacity: 0.9;
-}
-
-.lightbox__content {
-  position: relative;
-  width: 100%;
-  max-width: min(75rem, 96vw);
-  padding: clamp(1rem, 3vw, 1.6rem);
-  border: 1px solid var(--line);
-  border-radius: 0.875rem;
-  background: var(--bg);
-}
-
-.lightbox__content figure {
-  margin: 0;
-}
-
-.lightbox__content img {
-  display: block;
-  width: 100%;
-  max-height: calc(80vh - 5rem);
-  padding: 0.4rem;
-  border-radius: 0.5rem;
-  background: #ffffff;
-  object-fit: contain;
-}
-
-.lightbox__close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 0.375rem;
-  background: var(--bg);
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.lightbox__close:hover {
-  color: var(--ink);
-}
-
-.lightbox__close svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-}
-
-body.lightbox-open {
-  overflow: hidden;
-}
-
-/* ---------- small screens ---------- */
-
 @media (max-width: 720px) {
-  .results-accordion summary {
-    padding: 0.7rem 0.75rem;
+  /* On a phone the two text columns wrap, so that the yes / no columns stay on screen. */
+  table.landscape tbody th {
+    min-width: 0;
   }
 
-  .result-body {
-    padding: 0.25rem 0.75rem 0.9rem;
-  }
-
-  .image-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  .image-grid img {
-    height: 9rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lightbox,
-  .chev {
-    transition: none;
+  table.landscape td:nth-child(2) {
+    white-space: normal;
   }
 }

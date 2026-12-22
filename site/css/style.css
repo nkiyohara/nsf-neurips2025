@@ -203,6 +203,26 @@ h1 {
   color: var(--ink);
 }
 
+/* The venue may link to the conference page; it keeps its muted look. */
+.venue a {
+  color: inherit;
+  text-decoration-color: var(--line);
+}
+
+.venue a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* A sentence under the title, on pages whose title has no second half. */
+.tagline {
+  max-width: 44rem;
+  margin: 0.9rem auto 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
 .authors {
   display: flex;
   flex-wrap: wrap;
@@ -273,8 +293,16 @@ sup {
   text-decoration: none;
 }
 
-a.button:hover {
+a.button:hover,
+button.button:hover {
   border-color: var(--muted);
+}
+
+/* A button inside the text, such as "Expand all"; sized like the copy button. */
+.button.small {
+  padding: 0.3rem 0.7rem;
+  font: 500 0.8125rem var(--sans);
+  cursor: pointer;
 }
 
 .button.primary {
@@ -354,6 +382,51 @@ p {
   white-space: nowrap;
 }
 
+/* A remark under an equation, a table or a list item. */
+.table-note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Lists with a marker column: a number in a circle, or a tick or bullet. */
+.numbered,
+.checks {
+  margin: 0 0 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.numbered > li,
+.check-line {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0 0.6rem;
+  align-items: start;
+}
+
+.numbered p,
+.checks p {
+  margin: 0.15rem 0 0.75rem;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.check {
+  color: var(--accent);
+  font-weight: 700;
+  text-align: center;
+}
+
 .equation {
   margin: 1.25rem 0 1.4rem;
   overflow-x: auto;
@@ -392,6 +465,248 @@ caption {
   font-size: 0.875rem;
   color: var(--muted);
   text-align: left;
+}
+
+/* A clip in the middle of a card needs room below as well. */
+figure.wide:not(:last-child) {
+  margin-bottom: 1.5rem;
+}
+
+/* ---------- pictures: grid, frame, lightbox ---------- */
+
+/* Pictures from the paper, each in a frame with its caption. A click (or Enter) on a
+   frame opens the picture in the lightbox; main.js wires this up. */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.image-grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Small pictures: more of them fit in a row, and two still do on a phone. */
+.image-grid.small {
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+
+.image-grid figure,
+figure.framed {
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  cursor: zoom-in;
+}
+
+/* A framed picture on its own, outside a grid. */
+figure.framed {
+  margin: 1rem 0 1.25rem;
+}
+
+.image-grid figure:hover,
+figure.framed:hover {
+  border-color: var(--muted);
+}
+
+/* Plots are drawn on white, so they keep a white plate in the dark theme. */
+.image-grid img,
+figure.framed img,
+.lightbox img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.25rem;
+  background: #ffffff;
+}
+
+/* Line drawings on a transparent background take the colours of the card instead. */
+[data-theme="dark"] img.invert-dark {
+  background: none;
+  filter: invert(1);
+}
+
+/* Pictures with a black background of their own. */
+[data-theme="dark"] img.dark-media {
+  background: #000000;
+}
+
+.image-grid figcaption,
+figure.framed figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  /* It fades out before it is hidden, and is visible at once when it opens, so that the
+     close button can take the keyboard focus. */
+  transition: opacity 0.2s ease, visibility 0s 0.2s;
+}
+
+.lightbox.is-active {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.2s ease;
+}
+
+.lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--page) 70%, #000000);
+  opacity: 0.9;
+}
+
+.lightbox__content {
+  position: relative;
+  width: 100%;
+  max-width: min(75rem, 96vw);
+  max-height: 100%;
+  overflow: auto;
+  /* The top row is kept for the close button, so that it never covers the picture. */
+  padding: 3.25rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--bg);
+}
+
+.lightbox__content figure {
+  margin: 0;
+}
+
+.lightbox img {
+  max-height: calc(100vh - 12rem);
+  object-fit: contain;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lightbox__close:hover {
+  color: var(--ink);
+}
+
+.lightbox__close svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+}
+
+body.lightbox-open {
+  overflow: hidden;
+}
+
+/* ---------- accordion ---------- */
+
+/* Collapsible entries, each with a title, a short note on the right and a body.
+   main.js handles "Expand all" / "Collapse all" and links to an entry. */
+.accordion-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+}
+
+.accordion > details {
+  margin: 0.75rem 0 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+  list-style: none;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.accordion details[open] > summary {
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion summary:hover {
+  background: var(--soft);
+}
+
+.accordion-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.accordion-note {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: right;
+}
+
+.chev {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.accordion details[open] > summary .chev {
+  transform: rotate(90deg);
+}
+
+.accordion-body {
+  padding: 0.25rem 1rem 1rem;
+}
+
+.accordion-body > :first-child {
+  margin-top: 0;
+}
+
+.accordion-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* A link to an entry is placed by main.js once the fonts and the maths are laid out. */
+html:has(.accordion > details:target) {
+  scroll-behavior: auto;
 }
 
 /* ---------- charts ---------- */
@@ -884,9 +1199,9 @@ footer {
     gap: 0.75rem;
   }
 
+  /* The page name and the links marked in the markup make room for the rest. */
   .topbar-name,
-  .topbar-links li:first-child,
-  .topbar-links li:nth-child(4) {
+  .topbar-links .hide-mobile {
     display: none;
   }
 
@@ -947,6 +1262,59 @@ footer {
   figure.wide > figcaption {
     padding: 0 1rem;
   }
+
+  /* A table wider than its card scrolls sideways; its caption stays in view and wraps
+     to the width of the card instead of the width of the table. */
+  .table-wrap {
+    container-type: inline-size;
+  }
+
+  .table-wrap > table.data > caption {
+    position: sticky;
+    left: 0;
+    width: 100cqi;
+  }
+
+  .image-grid,
+  .image-grid.two {
+    grid-template-columns: 1fr;
+  }
+
+  .image-grid.small {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* A strip of several panels is too small to read at phone width: it keeps a readable
+     size and pans sideways. main.js marks such pictures by their shape. */
+  .lightbox__content figure {
+    overflow-x: auto;
+  }
+
+  .lightbox.is-wide img {
+    min-width: min(860px, 230vw);
+  }
+
+  .lightbox__content figcaption {
+    position: sticky;
+    left: 0;
+  }
+
+  /* The note moves to its own row under the title. */
+  .accordion summary {
+    display: grid;
+    gap: 0.25rem;
+    justify-content: stretch;
+    padding: 0.7rem 0.75rem;
+  }
+
+  .accordion-note {
+    padding-left: 1.75rem;
+    text-align: left;
+  }
+
+  .accordion-body {
+    padding: 0.25rem 0.75rem 0.9rem;
+  }
 }
 
 @media (max-width: 370px) {
@@ -971,5 +1339,10 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .lightbox,
+  .chev {
+    transition: none;
   }
 }
