@@ -95,6 +95,17 @@ CALLOUT_STROKE_WIDTH = 2.0
 ARROW_STROKE_WIDTH = 3.4
 ARROW_TIP_LENGTH = 0.22
 
+# Text sizes, chosen so that labels stay readable when a 1280 px frame is shown 360 px wide.
+AXIS_LABEL_SIZE = 28
+AXIS_TEX_SCALE = 0.9
+TITLE_SIZE = 34
+TITLE_TEX_SCALE = 1.05
+# The Chapman–Kolmogorov panel titles: the two-step line has to end before the comparison
+# arrow, which limits both titles to this size.
+PANEL_TITLE_SIZE = 26
+PANEL_TEX_SCALE = 0.84
+COMPARISON_X = 3.5  # x position of the arrow that joins the two densities
+
 GRID_INITIAL_OPACITY = 0.5
 GRID_FINAL_OPACITY = 0.3
 
@@ -103,7 +114,7 @@ GRID_FINAL_OPACITY = 0.3
 # ---------------------------------------------------------------------------
 
 
-def label(text: str, size: float = 22, color: str = FG, weight: str = "NORMAL", slant: str = "NORMAL") -> Text:
+def label(text: str, size: float = 30, color: str = FG, weight: str = "NORMAL", slant: str = "NORMAL") -> Text:
     """Words in Inter. ``baseline`` is the height of the baseline above the bottom edge."""
     mob = Text("H" + text, font=FONT, font_size=size, color=color, weight=weight, slant=slant)
     anchor = mob[0]
@@ -113,7 +124,7 @@ def label(text: str, size: float = 22, color: str = FG, weight: str = "NORMAL", 
     return mob
 
 
-def tex(source: str, scale: float = 0.7, color: str = FG) -> MathTex:
+def tex(source: str, scale: float = 1.0, color: str = FG) -> MathTex:
     """Maths in LaTeX, with the same ``baseline`` attribute as ``label``."""
     mob = MathTex(r"\mathrm{H}", source, color=color).scale(scale)
     anchor = mob[0]
@@ -123,10 +134,10 @@ def tex(source: str, scale: float = 0.7, color: str = FG) -> MathTex:
     return mob
 
 
-def inline(*parts: VMobject, gap: float = 0.13) -> VGroup:
+def inline(*parts: VMobject, gap: float = 0.18) -> VGroup:
     """Set words and maths next to each other on one baseline."""
     for prev, part in zip(parts, parts[1:]):
-        part.next_to(prev, RIGHT, buff=0.03 if part.tight else gap)
+        part.next_to(prev, RIGHT, buff=0.04 if part.tight else gap)
         part.shift(UP * (prev.get_bottom()[1] + prev.baseline - part.get_bottom()[1] - part.baseline))
     return VGroup(*parts)
 
@@ -252,20 +263,22 @@ class EulerMaruyama(Scene):
     """Euler–Maruyama simulation of an SDE: a few coarse steps, then the fine grid."""
 
     def construct(self) -> None:
-        axes, time_axis, state_axis = plot_frame(10, 5, DOWN * 0.2)
-        x_label = inline(label("Time", 20, MUTED), tex("t", 0.65, MUTED))
+        axes, time_axis, state_axis = plot_frame(10, 4.6, DOWN * 0.4)
+        x_label = inline(label("Time", AXIS_LABEL_SIZE, MUTED), tex("t", AXIS_TEX_SCALE, MUTED))
         x_label.next_to(time_axis, DOWN, buff=0.25)
-        y_label = inline(label("State", 20, MUTED), tex("x", 0.65, MUTED))
+        y_label = inline(label("State", AXIS_LABEL_SIZE, MUTED), tex("x", AXIS_TEX_SCALE, MUTED))
         y_label.next_to(state_axis, LEFT, buff=0.25)
         self.add(state_axis, time_axis, x_label, y_label)
 
-        discretise_text = inline(label("Discretise time:", 24), tex(r"t=0, \Delta t, 2\Delta t, \dots", 0.75))
+        discretise_text = inline(
+            label("Discretise time:", TITLE_SIZE), tex(r"t=0, \Delta t, 2\Delta t, \dots", TITLE_TEX_SCALE)
+        )
         recursive_text = inline(
-            label("Each", 22, ANNOTATION),
-            tex("x_{k+1}", 0.7, ANNOTATION),
-            label("needs", 22, ANNOTATION),
-            tex("x_k", 0.7, ANNOTATION),
-            label(": iterate step by step.", 22, ANNOTATION),
+            label("Each", color=ANNOTATION),
+            tex("x_{k+1}", color=ANNOTATION),
+            label("needs", color=ANNOTATION),
+            tex("x_k", color=ANNOTATION),
+            label(": iterate step by step.", color=ANNOTATION),
         )
         discretise_text.to_edge(UP, buff=0.35)
         recursive_text.next_to(discretise_text, DOWN, buff=0.2)
@@ -311,7 +324,7 @@ class EulerMaruyama(Scene):
             tip_length=0.14,
             buff=0,  # the arrowheads land on the grid lines
         )
-        dt_label = tex(r"\Delta t", 0.65, ANNOTATION).next_to(dt_arrow, UP, buff=0.1)
+        dt_label = tex(r"\Delta t", AXIS_TEX_SCALE, ANNOTATION).next_to(dt_arrow, UP, buff=0.1)
         self.play(FadeIn(VGroup(*visible)), FadeIn(dt_arrow), FadeIn(dt_label))
 
         # A coarse path whose vertices lie on the visible grid lines.
@@ -389,10 +402,10 @@ class EnsemblePathsToDensity(Scene):
     """Many paths from one start, the density they form at each time, then direct samples."""
 
     def construct(self) -> None:
-        axes, time_axis, state_axis = plot_frame(10, 5, DOWN * 0.2)
-        x_label = inline(label("Time", 20, MUTED), tex("t", 0.65, MUTED))
+        axes, time_axis, state_axis = plot_frame(10, 4.6, DOWN * 0.4)
+        x_label = inline(label("Time", AXIS_LABEL_SIZE, MUTED), tex("t", AXIS_TEX_SCALE, MUTED))
         x_label.next_to(time_axis, DOWN, buff=0.25)
-        y_label = inline(label("State", 20, MUTED), tex("x", 0.65, MUTED))
+        y_label = inline(label("State", AXIS_LABEL_SIZE, MUTED), tex("x", AXIS_TEX_SCALE, MUTED))
         y_label.next_to(state_axis, LEFT, buff=0.25)
         self.add(state_axis, time_axis, x_label, y_label)
 
@@ -453,13 +466,13 @@ class EnsemblePathsToDensity(Scene):
         density.set_points_as_corners(density_outline(1.0))
         density_slice = VGroup(slice_line, density).set_z_index(2)
 
-        words = label("Distribution at", 22)
-        equals = tex("t =", 0.7)
+        words = label("Distribution at")
+        equals = tex("t =")
         title_row = inline(words, equals)
-        t_value = DecimalNumber(1.00, num_decimal_places=2, font_size=48 * 0.7, color=FG)
-        t_value.next_to(equals, RIGHT, buff=0.12)
+        t_value = DecimalNumber(1.00, num_decimal_places=2, font_size=48, color=FG)
+        t_value.next_to(equals, RIGHT, buff=0.2)
         t_value.shift(UP * (equals.get_bottom()[1] + equals.baseline - t_value.get_bottom()[1]))
-        subtitle = tex(r"p(x_t\mid x_0;\,\Delta t)", 0.7)
+        subtitle = tex(r"p(x_t\mid x_0;\,\Delta t)")
         subtitle.next_to(VGroup(title_row, t_value), DOWN, buff=0.14)
         t_label = VGroup(title_row, t_value, subtitle)
         label_y = y_top + 0.25 + t_label.height / 2
@@ -493,8 +506,8 @@ class EnsemblePathsToDensity(Scene):
         self.play(FadeOut(density_slice), FadeOut(t_label), FadeOut(ensemble))
 
         # One-step sampling: no path in between, samples appear directly at the target time.
-        title = label("One-step sampling at arbitrary time", 26).to_edge(UP, buff=0.35)
-        formula = tex(r"x_t \sim p_\theta(x_t \mid x_s;\, \Delta t)", 0.75)
+        title = label("One-step sampling at arbitrary time", TITLE_SIZE).to_edge(UP, buff=0.35)
+        formula = tex(r"x_t \sim p_\theta(x_t \mid x_s;\, \Delta t)", TITLE_TEX_SCALE)
         formula.next_to(title, DOWN, buff=0.18)
         self.play(FadeIn(title), FadeIn(formula))
 
@@ -538,8 +551,8 @@ class ChapmanKolmogorovConsistency(Scene):
 
     def construct(self) -> None:
         # Each panel stacks, from the top: title, plot, tick labels, axis label.
-        axes_top, time_top, state_top = plot_frame(8.2, 2.0, np.array([-1.05, 2.1, 0.0]))
-        axes_bot, time_bot, state_bot = plot_frame(8.2, 2.0, np.array([-1.05, -1.7, 0.0]))
+        axes_top, time_top, state_top = plot_frame(7.4, 1.8, np.array([-0.75, 2.13, 0.0]))
+        axes_bot, time_bot, state_bot = plot_frame(7.4, 1.8, np.array([-0.75, -1.72, 0.0]))
         self.add(time_top, state_top, time_bot, state_bot)
 
         s, t, u = 0.0, 0.5, 1.0  # positions on the plot
@@ -556,9 +569,9 @@ class ChapmanKolmogorovConsistency(Scene):
                         stroke_width=AXES_STROKE_WIDTH,
                     )
                 )
-            baseline = axes.c2p(0, -3)[1] - 0.4
+            baseline = axes.c2p(0, -3)[1] - 0.5
             for position, symbol in ((s, "s"), (t, "t"), (u, "u")):
-                mark = tex(symbol, 0.65)
+                mark = tex(symbol, AXIS_TEX_SCALE)
                 mark.move_to([axes.c2p(position, 0)[0], 0, 0])
                 mark.shift(UP * (baseline - mark.get_bottom()[1] - mark.baseline))
                 group.add(mark)
@@ -568,24 +581,29 @@ class ChapmanKolmogorovConsistency(Scene):
         ticks_bot, baseline_bot = ticks(axes_bot)
 
         for state_axis in (state_top, state_bot):
-            y_label = inline(label("State", 20, MUTED), tex("x", 0.65, MUTED))
+            y_label = inline(label("State", AXIS_LABEL_SIZE, MUTED), tex("x", AXIS_TEX_SCALE, MUTED))
             self.add(y_label.next_to(state_axis, LEFT, buff=0.25))
         for time_axis, baseline in ((time_top, baseline_top), (time_bot, baseline_bot)):
-            x_label = label("Time", 20, MUTED)
-            x_label.move_to([time_axis.get_center()[0], baseline - 0.2 - x_label.height / 2, 0])
+            x_label = label("Time", AXIS_LABEL_SIZE, MUTED)
+            x_label.move_to([time_axis.get_center()[0], baseline - 0.25 - x_label.height / 2, 0])
             self.add(x_label)
 
-        sub_top = inline(label("One-step:", 22), tex(r"x_u \sim p_\theta(x_u\mid x_s;\,u-s)", 0.7))
+        sub_top = inline(
+            label("One-step:", PANEL_TITLE_SIZE), tex(r"x_u \sim p_\theta(x_u\mid x_s;\,u-s)", PANEL_TEX_SCALE)
+        )
         sub_bot = inline(
-            label("Two-step:", 22),
+            label("Two-step:", PANEL_TITLE_SIZE),
             tex(
                 r"x_u \sim \textstyle\int p_\theta(x_u\mid x_t;\,u-t)\,p_\theta(x_t\mid x_s;\,t-s)"
                 r"\,\mathrm{d}x_t",
-                0.7,
+                PANEL_TEX_SCALE,
             ),
         )
         sub_top.next_to(state_top.get_end(), UP, buff=0.22).set_x(time_top.get_center()[0])
-        sub_bot.next_to(state_bot.get_end(), UP, buff=0.22).set_x(time_bot.get_center()[0])
+        sub_bot.next_to(state_bot.get_end(), UP, buff=0.22)
+        # The two-step line is wider than its panel: centre it between the left margin and the
+        # comparison arrow on the right, which it must not reach.
+        sub_bot.set_x((-config.frame_width / 2 + 0.35 + COMPARISON_X - 0.35) / 2)
         self.play(FadeIn(sub_top), FadeIn(sub_bot))
         self.play(FadeIn(ticks_top), FadeIn(ticks_bot))
 
@@ -704,7 +722,7 @@ class ChapmanKolmogorovConsistency(Scene):
         self.wait(0.3)
 
         # ===== Stage 3: the two densities at u, joined by a double-headed arrow =====
-        right_x = axes_top.c2p(1.0, 0)[0] + 0.55
+        right_x = COMPARISON_X
         top_y = axes_top.c2p(u, 0.0)[1]
         bot_y = axes_bot.c2p(u, 0.0)[1]
         center_y = (top_y + bot_y) / 2
@@ -719,7 +737,7 @@ class ChapmanKolmogorovConsistency(Scene):
         comp_arrow.add_tip(at_start=True, tip_length=ARROW_TIP_LENGTH, tip_width=ARROW_TIP_LENGTH)
         comp_arrow.add_tip(at_start=False, tip_length=ARROW_TIP_LENGTH, tip_width=ARROW_TIP_LENGTH)
 
-        match_txt = Text("Match these\ndistributions", font=FONT, font_size=24, slant="ITALIC", color=FG)
+        match_txt = Text("Match these\ndistributions", font=FONT, font_size=30, slant="ITALIC", color=FG)
         match_txt.next_to(comp_arrow, RIGHT, buff=0.25)
 
         self.play(FadeIn(comp_arrow), FadeIn(match_txt))
